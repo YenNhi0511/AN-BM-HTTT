@@ -1,0 +1,91 @@
+===== LAB 2 - MA HOA DOI XUNG HIEN DAI (Java 25) =====
+[SQL] Kết nối thành công: Microsoft SQL Server 16.00.1000 - database LAB2_MaHoaHienDai - user lab2_user
+
+--- BAI 2.1 DES (CBC, PKCS5, IV ngau nhien) ---
+Plaintext : Xin chào Lab 2 - Mã hóa hiện đại! (41 byte UTF-8)
+Key       : 12345678
+Encrypt #1: njegKDNXkNQX6YoHVIIFR46V+Ci2DQ1DMCXFASni3uYAtZkQQ+3eVAqik1yt7ZwaiZ/Bwx4xOnU= (56 byte = IV 8 + du lieu)
+Encrypt #2: hNDWuXKgSslebLO2hnCi6QPGqQJHEXgw3TTZwIxm9RvAaQJzZqIokiMUmxNmwEbPanCc1OuJVeM=
+Hai ban ma khac nhau: true
+Decrypt #1: Xin chào Lab 2 - Mã hóa hiện đại! -> dung: true
+(Đã lưu lịch sử SQL Server: DES ENCRYPT)
+Key 7 ky tu -> Khóa DES phải đúng 8 byte (gõ 8 ký tự không dấu). Hiện có 7 byte.
+Sai khoa 87654321 -> BadPaddingException: Given final block not properly padded. Such issues can arise if a bad key is used during decryption.
+
+--- BAI 2.2 TripleDES (DESede/CBC/PKCS5) ---
+Key 24 ky tu: 123456789012345678901234
+Ciphertext  : j0gPvrRk9JwpvGbV2Bq5YEhjy9N/EuAvjBYh8KawI5oatDamues+s9Nv19wAZCEg9xoN76Gl9G4=
+Decrypt     : Xin chào Lab 2 - Mã hóa hiện đại! -> dung: true
+(Đã lưu lịch sử SQL Server: TripleDES ENCRYPT)
+Key 23 ky tu -> Khóa DESede phải đúng 24 byte (gõ 24 ký tự không dấu). Hiện có 23 byte.
+
+--- BAI 2.3 AES-256-GCM + PBKDF2, Register/Login SQL Server ---
+Register sinhvien01 -> thanh cong
+(Đã lưu lịch sử SQL Server: AES REGISTER)
+Register lan 2 -> Username đã tồn tại, hãy chọn tên khác.
+Login sai mat khau -> that bai
+Login dung mat khau -> thanh cong, Ticket = C5BE0814A605C3C3F994E5CED6C3D8FA
+(Đã lưu lịch sử SQL Server: AES LOGIN)
+Key AES     : MatKhauAES@2026
+Ciphertext  : 6OKLkVbQnDCV/4T+l3L9BsnRh6xi0m7RRhC6kZwDr6gNGSXbNUn9aJRLg+jEhje+64vsdxYJ7y19OeMaBOvUhrJSUYzDCRC9RpglfjmiGgVkLTyJ3Q==
+Do dai      : 85 byte = salt 16 + nonce 12 + du lieu 41 + tag 16
+Decrypt     : Xin chào Lab 2 - Mã hóa hiện đại! -> dung: true
+(Đã lưu lịch sử SQL Server: AES ENCRYPT)
+(Đã lưu lịch sử SQL Server: AES DECRYPT)
+Sua 1 ky tu ban ma -> Giai ma that bai: AEADBadTagException (Tag mismatch)
+Sai Key -> Giai ma that bai: AEADBadTagException
+
+--- BAI 2.4 RC4 ---
+Plaintext 'Plaintext', Key 'Key' -> HEX: BBF316E8D940AF0AD3 | dung chuan BBF316E8D940AF0AD3: true
+Decrypt -> Plaintext
+Vector phu: ('Wiki','pedia') -> 1021BF0420 | chuan 1021BF0420: true
+Vector phu: ('Secret','Attack at dawn') -> 45A01F645FC35B383552544B9BF5 | chuan 45A01F645FC35B383552544B9BF5: true
+'Xin chào Lab 2 - Mã hóa hiện đại!', Key 'TranDuongYenNhi' -> 474823B9AA1C1FA0F390E31454D4E69AA33EB1FD1CD391CB681C4BF63642AC21D74A9FF899CC5625B0 -> giai ma: Xin chào Lab 2 - Mã hóa hiện đại!
+(Đã lưu lịch sử SQL Server: RC4 ENCRYPT)
+
+--- BAI 2.5 Twofish (BouncyCastle, CBC, PKCS7, khoa = SHA-256(Key)) ---
+Key        : Twofish@1150080069
+Generate IV: 72B89527F9E5D3DE5EF584398087A28C (32 ky tu HEX)
+Ciphertext : 7rCyGk4FURkK8t2ZyD6KrejOOCzpam8GtIbSCtUvUELlGRwMt2k8N9HIMWK/CHv9
+Save File -> output\twofish_ciphertext.txt; Open File khoi phuc IV dung: true, ban ma dung: true
+Decrypt sau khi Open File: Xin chào Lab 2 - Mã hóa hiện đại! -> dung: true
+Sai IV -> khoi dau sai (CBC): giai ma khong dung ban ro
+Sai Key -> Giai ma that bai: InvalidCipherTextException (pad block corrupted)
+(Đã lưu lịch sử SQL Server: Twofish ENCRYPT)
+
+--- BAI 2.6 NANG CAO 01: AES-256-CTR ---
+Generate Key  : IrlIyyZ80aZKFyxw5NnyhUzlEQVY4q0ISMatwe/w/3Q= (32 byte)
+Generate Nonce: 1GwHT1RZzLWuJRIU (12 byte)
+Ciphertext    : +GxF9ENvoNH/xNHqerz9Rr0150DcFkMjFYD9MXTEkXJiQn9SqvC/4oQ=
+Do dai ban ro = 41 byte, ban ma = 41 byte -> bang nhau (khong dem): true
+Decrypt       : Xin chào Lab 2 - Mã hóa hiện đại!
+Van ban dai 1005 ky tu -> giai ma dung toan van: true; byte ban ro = 1260, byte ban ma = 1260
+Save File -> output\aes_ctr_ciphertext.txt (chi co NONCE va ban ma); Open File + dung Key -> Xin chào Lab 2 - Mã hóa hiện đại!
+(Đã lưu lịch sử SQL Server: AES-CTR ENCRYPT)
+
+--- BANG dbo.crypto_history (10 dong moi nhat) ---
+  9 | AES-CTR   | ENCRYPT  | null       |   33 |   56
+  8 | Twofish   | ENCRYPT  | null       |   33 |   64
+  7 | RC4       | ENCRYPT  | null       |    9 |   18
+  6 | AES       | DECRYPT  | sinhvien01 |  116 |   33
+  5 | AES       | ENCRYPT  | sinhvien01 |   33 |  116
+  4 | AES       | LOGIN    | sinhvien01 |    0 |    0
+  3 | AES       | REGISTER | sinhvien01 |    0 |    0
+  2 | TripleDES | ENCRYPT  | null       |   33 |   76
+  1 | DES       | ENCRYPT  | null       |   33 |   76
+--- BANG dbo.app_users ---
+1 | sinhvien01 | salt 16 byte | password_hash 32 byte | 0xBD31A572CD00621C2738...
+
+
+--- BAI 2.6 NANG CAO 02: AES-256-CBC (Python 3.13.3) ---
+> py aes_cbc_gui.py --self-test
+SELF-TEST OK: 4 thông điệp mã hóa/giải mã đúng, sai khóa bị phát hiện.
+> py aes_cbc_gui.py --demo
+Key (Base64)  : cf0x4fyHWnDhuMCNuhYBwsXR28QTZRQnGm4uKX1oU4g=
+IV  (Base64)  : Bac9YzDRn44cqL1mNhSjOQ==
+Bản rõ        : 1175 ký tự, 1325 byte UTF-8
+Bản mã        : 1328 byte (bội số 16), Base64 bắt đầu OkGSzKxsGX1tBbKhaWL1yXz8wtjSkgzY3kCcwkswYlnmEHZU...
+Giải mã đúng toàn văn: True
+'abc' -> bản mã 16 byte (3 byte + 13 byte đệm PKCS7)
+Sai IV -> Giải mã thất bại: sai Key/IV hoặc bản mã bị sửa.
+Sai Key -> Giải mã thất bại: sai Key/IV hoặc bản mã bị sửa.

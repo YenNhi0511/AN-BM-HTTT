@@ -1,0 +1,84 @@
+[SQL] Kết nối thành công: Microsoft SQL Server - database LAB4_DHSocket - user lab4_user
+===== LAB 4 - DIFFIE-HELLMAN (Java 25) =====
+
+--- Vi du so nho (p = 23, g = 5, a = 6, b = 15) ---
+A = 5^6 mod 23 = 8; B = 5^15 mod 23 = 19
+Alice: K = B^a mod p = 2; Bob: K = A^b mod p = 2
+
+--- BAI 4.1 Alice - Bob (DH 2048 bit, trao khoa qua thu muc data_lab4) ---
+[Bob] Bob's Key Generate truoc Alice -> Chưa có tệp D:\TranDuongYenNhi\Hoc\AN&BM HTTT\MatMa\Lab4\data_lab4\A.pub. Hãy để bên kia bấm Key Generate trước.
+[Alice] Alice's Key Generate -> luu A.pub
+[Bob] Bob's Key Generate -> luu B.pub
+Tham so chung: p = 2048 bit, g = 2
+A.pub = 744 byte Base64, B.pub = 744 byte Base64
+[Alice] Bob's Key Display -> MIICKDCCARsGCSqGSIb3DQEDATCCAQwCggEBAP//////////... (744 ky tu)
+[Bob] Alice's Key Display -> MIICKTCCARsGCSqGSIb3DQEDATCCAQwCggEBAP//////////... (744 ky tu)
+[Alice] Make Secret Key -> van tay SHA-256 = DDA019A3E7EEEB2B
+[Bob] Make Secret Key -> van tay SHA-256 = DDA019A3E7EEEB2B
+Bi mat chung bang nhau (256 byte): true
+[Alice] Encrypt Secret Key -> Khoa DES = 55A54F1C9D52052B -> luu A.txt
+[Bob] Encrypt Secret Key -> Khoa DES = 55A54F1C9D52052B -> luu B.txt
+Khoa DES trong A.txt = 55A54F1C9D52052B | B.txt = 55A54F1C9D52052B | trung nhau: true
+Thu muc data_lab4: [A.pub, A.txt, B.pub, B.txt]
+
+--- frm_DESCS: Alice ma hoa, Bob giai ma ---
+Open Alice's Key -> 55A54F1C9D52052B
+Plaintext : Tin nhắn bí mật từ Alice gửi Bob - Trần Dương Yến Nhi 1150080069
+Ciphertext: a11u2Roec4E6u+02uzQ2Pok6mlapjitZLhl1rr4eK4lSGY5XCrnq7SISdJ9qmx528uotD66t2V5wL8AENzcCFHIAyUhWsrjuq9E6nlVxW8rGstAobkDDtQ==
+Save to File / Open File -> descs_ciphertext.txt (120 ky tu)
+Open Bob's Key -> 55A54F1C9D52052B -> Decrypt: Tin nhắn bí mật từ Alice gửi Bob - Trần Dương Yến Nhi 1150080069 | dung: true
+Sua 1 ky tu Key (05A54F1C9D52052B) -> Giai ma that bai: BadPaddingException
+
+Luu y: neu Alice Generate lai sau khi Bob da tao khoa:
+[Alice] Alice's Key Generate -> luu A.pub
+[Alice] Make Secret Key -> van tay SHA-256 = 9CF27C21E9D42A63
+  van tay Alice moi = 9CF27C21E9D42A63 khac van tay Bob = DDA019A3E7EEEB2B
+
+--- BAI 4.2 DH + TCP SOCKET (2 tien trinh Java rieng) ---
+> java ... KiemThuLab4.java server   (Output phia Server)
+SERVER: dang nghe cong TCP 12345 ...
+Client ket noi tu /127.0.0.1:53866 | khoa AES (van tay) = ACA8038E294CC2A3
+  Ciphertext nhan duoc: ZA/Izga0o25hfmBZOMdoQKULIGsDSUVARQEWrfTAW6ZqQSHot7SExQ==
+  Plaintext giai ma   : Hello Server
+  Ciphertext nhan duoc: tnHLbtFTch7R9fjP6Idh2W7CLc8HSalaOrQvugfdEACsovQKfQURFT4D
+  Plaintext giai ma   : Xin chao Lab 4
+  Ciphertext nhan duoc: LspyYVjxGS9I7xRkTgfNayLpJi8x2YB50K1SSvqYTlMMqC7+vR6GZ+JjcUoq7i+YslA41taA2P3K+nJX/LA1UC0=
+  Plaintext giai ma   : Trần Dương Yến Nhi - 1150080069
+Client da ngat ket noi. Cho client moi...
+
+> java ... KiemThuLab4.java client   (Output phia Client)
+CLIENT: da ket noi 127.0.0.1:12345 | khoa AES (van tay) = ACA8038E294CC2A3
+Nhap thong diep (exit de thoat): Hello Server
+  Da gui ciphertext: ZA/Izga0o25hfmBZOMdoQKULIGsDSUVARQEWrfTAW6ZqQSHot7SExQ==
+Nhap thong diep (exit de thoat): Xin chao Lab 4
+  Da gui ciphertext: tnHLbtFTch7R9fjP6Idh2W7CLc8HSalaOrQvugfdEACsovQKfQURFT4D
+Nhap thong diep (exit de thoat): Trần Dương Yến Nhi - 1150080069
+  Da gui ciphertext: LspyYVjxGS9I7xRkTgfNayLpJi8x2YB50K1SSvqYTlMMqC7+vR6GZ+JjcUoq7i+YslA41taA2P3K+nJX/LA1UC0=
+Nhap thong diep (exit de thoat): exit
+CLIENT: da ngat ket noi.
+
+--- Kiem tra SQL Server: SELECT TOP (30) * FROM dbo.EventHistory ORDER BY id DESC ---
+id | event_time          | actor  | action_name                 | result_status
+23 | 2026-12-14 10:35:06 | Server | CLIENT_DISCONNECT           | SUCCESS
+22 | 2026-12-14 10:35:06 | Server | RECEIVE                     | SUCCESS
+21 | 2026-12-14 10:35:06 | Client | SEND                        | SUCCESS
+20 | 2026-12-14 10:35:06 | Client | SEND                        | SUCCESS
+19 | 2026-12-14 10:35:06 | Server | RECEIVE                     | SUCCESS
+18 | 2026-12-14 10:35:06 | Client | SEND                        | SUCCESS
+17 | 2026-12-14 10:35:06 | Server | RECEIVE                     | SUCCESS
+16 | 2026-12-14 10:35:05 | Client | CONNECT                     | SUCCESS
+15 | 2026-12-14 10:35:05 | Server | ACCEPT /127.0.0.1:53866     | SUCCESS
+14 | 2026-12-14 10:35:01 | Alice  | MAKE_SECRET                 | SUCCESS
+13 | 2026-12-14 10:35:01 | Alice  | GENERATE_KEY                | SUCCESS
+12 | 2026-12-14 10:35:01 | DESCS  | DECRYPT                     | FAIL
+11 | 2026-12-14 10:35:01 | DESCS  | DECRYPT                     | SUCCESS
+10 | 2026-12-14 10:35:01 | DESCS  | ENCRYPT                     | SUCCESS
+ 9 | 2026-12-14 10:35:01 | Bob    | SAVE_B.TXT                  | SUCCESS
+ 8 | 2026-12-14 10:35:01 | Alice  | SAVE_A.TXT                  | SUCCESS
+ 7 | 2026-12-14 10:35:01 | Bob    | MAKE_SECRET                 | SUCCESS
+ 6 | 2026-12-14 10:35:00 | Alice  | MAKE_SECRET                 | SUCCESS
+ 5 | 2026-12-14 10:35:00 | Bob    | READ_A.PUB                  | SUCCESS
+ 4 | 2026-12-14 10:35:00 | Alice  | READ_B.PUB                  | SUCCESS
+ 3 | 2026-12-14 10:35:00 | Bob    | GENERATE_KEY                | SUCCESS
+ 2 | 2026-12-14 10:35:00 | Alice  | GENERATE_KEY                | SUCCESS
+ 1 | 2026-12-14 10:35:00 | Bob    | GENERATE_KEY                | FAIL

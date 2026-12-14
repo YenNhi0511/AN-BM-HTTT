@@ -1,0 +1,81 @@
+===== LAB 3 - MA HOA KHOA CONG KHAI (Java 25) =====
+[SQL] Kết nối thành công: Microsoft SQL Server 16.00.1000 - database LAB3_MaHoaKhoaCongKhai - user lab3_user
+
+--- BAI 3.1 A. RSA voi so nho (kiem tra lai bang BigInteger) ---
+p=61, q=53 -> n=3233, phi=3120, e=17, gcd(e,phi)=1, d=2753 (e*d mod phi = 1)
+Ma hoa m=65: c = 65^17 mod 3233 = 2790; giai ma: 2790^2753 mod 3233 = 65
+Them: m=69 ('E') -> c=28 -> giai ma 69
+
+--- BAI 3.1 RSADemo (OAEP, SHA-256) - ban ro HELLO RSA ---
+===== BAI 3.1 - RSA (OAEP, SHA-256) =====
+Nhap kich thuoc khoa (2048 hoac 3072): 2048
+Da tao cap khoa RSA-2048 trong 194 ms
+Khoa cong khai (Base64, 392 ky tu): MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKC...
+Gioi han ban ro: 190 byte
+Nhap ban ro: HELLO RSA
+Ban ma (Base64, 344 ky tu): wEwLrfRgMDFnOS/fo5sLYKmXq++SXlZcVpCX1RfNvzNi5CxQ7mGGG43buyL6RPNxb8V6mhcd...
+Giai ma: HELLO RSA
+Khoi phuc dung: true
+Ma hoa lan 2 cung ban ro -> ban ma khac (OAEP ngau nhien): true
+Ban ro 191 ky tu -> Bản rõ 191 byte vượt giới hạn 190 byte của RSA-2048. Văn bản dài hãy dùng RSA + AES (bài 3.4).
+
+===== BAI 3.1 - RSA (OAEP, SHA-256) =====
+Nhap kich thuoc khoa (2048 hoac 3072): 3072
+Da tao cap khoa RSA-3072 trong 304 ms
+Khoa cong khai (Base64, 564 ky tu): MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKC...
+Gioi han ban ro: 318 byte
+Nhap ban ro: HELLO RSA
+Ban ma (Base64, 512 ky tu): uB4QFzHQRaNOf+ZF5YYR1YjfQ7S2guLRXFk1PN1FcAqGWSVw6VKp4qe3X8JNbWWHdnp8pqP1...
+Giai ma: HELLO RSA
+Khoi phuc dung: true
+Ma hoa lan 2 cung ban ro -> ban ma khac (OAEP ngau nhien): true
+Ban ro 319 ky tu -> Bản rõ 319 byte vượt giới hạn 318 byte của RSA-3072. Văn bản dài hãy dùng RSA + AES (bài 3.4).
+
+Bang 3.7 (ket qua thuc te):
+  2048 bit | 194 | 344 ky tu | 190 byte
+  3072 bit | 304 | 512 ky tu | 318 byte
+  Trung binh 5 lan tao khoa RSA-2048: 199 ms
+  Trung binh 5 lan tao khoa RSA-3072: 533 ms
+frm_RSA: Encrypt khi chua co khoa -> Chưa có khóa: bấm Generate Keys trước.
+
+--- BAI 3.3 ECC (ECIES: ECDH secp256r1 + HKDF-SHA256 + AES-256-GCM) ---
+Khoa cong khai (124 ky tu): MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEthbcXW5Teqzc2Am+Zu24JtVPL2SNJAyFbZa9GxymPBUy6JratocRvXufq0jJS8/PpyJE3x9PY1hdO8GxJaSNvg==
+Khoa rieng     (92 ky tu): MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAl...
+Ciphertext: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEuWRtvuhUBySDSJ3U/PYb+AAfgbvBi5qr2EUS4fjnsyXtm27ZZaytZ8vUHiG5zxc8he0OT5IBudFkudsyc+q3KoX4uLd3/Is908LoeBo3H+rKWpE+lMRzrfUlFIpIuFzy4o+G3Lu9ULjhe2Bk8mRgTFCR/Xxs
+Cau truc: 144 byte = khoa tam 91 + salt 16 + nonce 12 + du lieu 9 + tag 16
+Decrypt: HELLO ECC
+Save Keys -> output\ecc_keys.txt; form moi Load Keys -> giai ma ban ma cu: HELLO ECC
+Generate Keys moi (khoa sai) -> Giai ma that bai ... AEADBadTagException: Tag mismatch
+
+--- BAI 3.4 He ma lai RSA-2048 + AES-256-GCM ---
+Ban ro: 1080 ky tu (1290 byte UTF-8) - vuot xa gioi han 190 byte cua RSA
+Ban ma: 2100 ky tu Base64 = 1574 byte = khoa AES da boc 256 + nonce 12 + du lieu 1290 + tag 16
+Giai ma dung toan van: true
+Sua 1 ky tu ban ma (vi tri 1050: 'q' -> 'A') -> Giai ma that bai, THAT BAI: AEADBadTagException (Tag mismatch)
+
+--- BAI 3.5 NANG CAO: Chu ky so ECDSA (SHA256withECDSA, secp256r1) ---
+Message: THONG DIEP A
+Signature (71 byte, 96 ky tu Base64): MEUCICrIZ9sEwVJQXQgpg5Y00nbV4GgvuPJM8qtvjrBwUlmEAiEAkkwHtgTZq80zZ/mpOcb1S2hUn82vzhcZK9y+M1UXf4Y=
+Verify THONG DIEP A -> VALID
+Sua thanh THONG DIEP B -> INVALID
+Sua lai THONG DIEP A -> VALID
+Ky lai lan 2 -> chu ky khac (k ngau nhien): true, van VALID: true
+Generate Keys moi -> Verify -> INVALID
+Nguoi nhan Load Keys (chi co PUBLIC=) -> Verify -> VALID
+Nguoi nhan bam Sign -> Chưa có khóa riêng: bấm Generate Keys hoặc Load Keys.
+
+--- Kiem tra SQL Server: SELECT TOP (20) * FROM dbo.History ORDER BY Id DESC ---
+Id | CreatedAt           | Algorithm | Operation | InputLength | Success
+13 | 2026-12-14 10:33:09 | ECDSA     | VERIFY    |          12 | 0
+12 | 2026-12-14 10:33:09 | ECDSA     | VERIFY    |          12 | 1
+11 | 2026-12-14 10:33:09 | ECDSA     | SIGN      |          12 | 1
+10 | 2026-12-14 10:33:09 | RSA_AES   | DECRYPT   |        2100 | 0
+ 9 | 2026-12-14 10:33:09 | RSA_AES   | DECRYPT   |        2100 | 1
+ 8 | 2026-12-14 10:33:09 | RSA_AES   | ENCRYPT   |        1080 | 1
+ 7 | 2026-12-14 10:33:09 | ECC       | DECRYPT   |         192 | 0
+ 6 | 2026-12-14 10:33:09 | ECC       | DECRYPT   |         192 | 1
+ 5 | 2026-12-14 10:33:09 | ECC       | ENCRYPT   |           9 | 1
+ 4 | 2026-12-14 10:33:05 | RSA       | DECRYPT   |         512 | 1
+ 3 | 2026-12-14 10:33:05 | RSA       | ENCRYPT   |           9 | 1
+ 2 | 2026-12-14 10:33:04 | RSA       | DECRYPT   |         344 | 1
+ 1 | 2026-12-14 10:33:04 | RSA       | ENCRYPT   |           9 | 1

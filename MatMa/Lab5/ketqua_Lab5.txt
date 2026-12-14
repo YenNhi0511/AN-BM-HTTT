@@ -1,0 +1,91 @@
+===== LAB 5 - HAM BAM, CHUNG CHI SO, BCRYPT (Java 25) =====
+[SQL] Kết nối thành công: Microsoft SQL Server - database LAB5_HamBam - user lab5_user
+
+--- BAI 5.1 MD5 ---
+MD5("abc") = 900150983cd24fb0d6963f7d28e17f72 (32 ky tu) | dung chuan: true
+(Đã lưu lịch sử SQL Server)
+MD5("abd") = 4911e516e5aa21d327512e0c8b197616 -> khac hoan toan (hieu ung tuyet lo)
+MD5(van ban 3060 ky tu) = 41c1f845028485420d04da3ee516d21f (32 ky tu)
+MD5("") = d41d8cd98f00b204e9800998ecf8427e | dung chuan d41d8cd98f00b204e9800998ecf8427e: true
+So bit khac nhau giua MD5(abc) va MD5(abd): 63/128
+
+--- BAI 5.2 Ho SHA ---
+SHA-1  ("abc") = a9993e364706816aba3e25717850c26c9cd0d89d (40) dung chuan: true
+SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad (64) dung chuan: true
+SHA-512("abc") = ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f (128) dung chuan: true
+(Đã lưu lịch sử SQL Server)
+Bang 5.8:
+Dau vao | MD5 (32) | SHA-1 (40) | SHA-256 (64) | SHA-512 (16 ky tu dau)
+abc | 900150983cd24fb0d6963f7d28e17f72 | a9993e364706816aba3e25717850c26c9cd0d89d | ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad | ddaf35a193617aba...
+abd | 4911e516e5aa21d327512e0c8b197616 | cb4cc28df0fdbe0ecf9d9662e294b118092a5735 | a52d159f262b2c6ddb724a61840befc36eb30c88877a4030b65cbe86298449c9 | 1a9840c27a5cf22d...
+Trần Dương Yến Nhi - An toàn bảo mật | f5ac24473d83f4951cb22887b246e259 | 2a940024655dd3348591018dff5c91ef1eb12401 | 7dd7509927a28cd5c8a5c1d28ddf0f71568a9fc472cd36bae352f423608b9257 | 9eb9760ccb1f5514...
+
+--- BAI 5.3 Kiem tra toan ven tep (SHA-256) ---
+Choose File: output\hopdong.txt (71 byte)
+File Hash  : b4ec0e76b621ad4ac438ead1a74b56a6e9031f11ba59e92eb972d8792e68f21e
+Save Hash  -> output\hopdong.txt.sha256: b4ec0e76b621ad4ac438ead1a74b56a6e9031f11ba59e92eb972d8792e68f21e  hopdong.txt
+Verify Hash (nguyen ven)          -> MATCH
+Sua 10.000.000 thanh 90.000.000 -> SHA-256 moi ce338940e2eb7b8f9b255515ed465f7ca2b0d283beac8aeb86934e864ad75372
+Verify Hash (da bi sua)           -> MISMATCH
+Sua tra lai nhu cu -> Verify Hash -> MATCH
+Verify tep chua co .sha256 -> Chưa có tệp chua_co_hash.txt.sha256. Hãy bấm Save Hash trước.
+
+--- BAI 5.4 Chung chi X.509 tu ky (RSA 2048, SHA256withRSA, 365 ngay) ---
+Subject : C=VN,ST=Ho Chi Minh,L=Ho Chi Minh,OU=Khoa CNTT - 11CNPM1,O=Truong DH Tai nguyen va Moi truong TPHCM,CN=lab5.local
+Issuer : C=VN,ST=Ho Chi Minh,L=Ho Chi Minh,OU=Khoa CNTT - 11CNPM1,O=Truong DH Tai nguyen va Moi truong TPHCM,CN=lab5.local
+Serial : ED2893546F539C2A
+Valid : Mon Dec 14 10:35:31 GMT+07:00 2026 -> Tue Dec 14 10:36:31 GMT+07:00 2027
+Algorithm : SHA256withRSA, khóa RSA 2048 bit
+SHA-256 fingerprint: 26757da91321b431d11f20fd631c8f3e635d8d73622a4fe26d0e6bf7dde1b575
+Version: v3; Issuer = Subject (tu ky): true; cert.verify(publicKey) thanh cong
+Save Certificate -> output\lab5_certificate.pem.txt (23 dong PEM, DER 965 byte)
+-----BEGIN CERTIFICATE-----
+MIIDwTCCAqmgAwIBAgIJAO0ok1RvU5wqMA0GCSqGSIb3DQEBCwUAMIGfMRMwEQYD
+VQQDDApsYWI1LmxvY2FsMTEwLwYDVQQKDChUcnVvbmcgREggVGFpIG5ndXllbiB2
+...
+(Đã lưu thông tin chứng chỉ vào SQL Server)
+De trong CN -> CN (Common Name) không được để trống.
+C = VNM -> C (Country) phải là mã 2 chữ cái, ví dụ VN.
+
+--- BAI 5.5 NANG CAO: BCrypt (cost 12) ---
+Hash lan 1: $2a$12$e4vAwWEqUqi2dDxG09gY5eHT9P2v4QyQzkgpqg54nBPxCAoKIfc4y (60 ky tu, 370 ms)
+Hash lan 2: $2a$12$C6xIj.eEQiQAai8WPju6Aeq0NXhD6.4pEXgpeo80g3LtOMBEgKd92 (60 ky tu, 351 ms)
+Hai chuoi khac nhau (salt khac): true; salt lan 1 = e4vAwWEqUqi2dDxG09gY5e, hash = HT9P2v4QyQzkgpqg54nBPxCAoKIfc4y
+Verify MatKhau@123 voi lan 1 -> ĐÚNG mật khẩu
+Verify MatKhau@123 voi lan 2 -> ĐÚNG mật khẩu
+Verify MatKhau@124            -> SAI mật khẩu
+Password 123 -> Mật khẩu phải có ít nhất 8 ký tự.
+Verify voi chuoi MD5 -> Chuỗi BCrypt không hợp lệ (phải bắt đầu bằng $2).
+  cost 10 (2^10 vong): 88 ms
+  cost 12 (2^12 vong): 356 ms
+  cost 14 (2^14 vong): 1407 ms
+  So sanh: 100 000 lan SHA-256 mat 731 ms (qua nhanh de luu mat khau)
+Register SQL yennhi_1150080069 -> thanh cong
+Register lan 2 -> Username đã tồn tại.
+Login SQL dung mat khau -> Đăng nhập thành công
+Login SQL sai mat khau  -> Sai username hoặc mật khẩu
+
+--- 03_KIEM_TRA.sql ---
+dbo.HashHistory: Id | Algorithm | InputType | FileName | HashValue (24 ky tu dau)
+  5 | SHA-256 | FILE | hopdong.txt | b4ec0e76b621ad4ac438ead1...
+  4 | SHA-512 | TEXT | null | ddaf35a193617abacc417349...
+  3 | SHA-256 | TEXT | null | ba7816bf8f01cfea414140de...
+  2 | SHA-1 | TEXT | null | a9993e364706816aba3e2571...
+  1 | MD5 | TEXT | null | 900150983cd24fb0d6963f7d...
+dbo.PasswordUsers: Id | Username | PasswordHash (chi co chuoi BCrypt, khong co mat khau goc)
+  1 | yennhi_1150080069 | $2a$12$bQCGw4NWKOpgiDFKfT758uAkw3JUnr/yl8dXVHR4iW0pKfonIFcpO
+dbo.CertificateHistory: Id | SubjectDN | SerialHex | Sha256Fingerprint
+  1 | C=VN,ST=Ho Chi Minh,L=Ho Chi Minh,OU=Khoa CNTT - 11CNPM1,O=Truong DH Tai nguyen va Moi truong TPHCM,CN=lab5.local | ED2893546F539C2A | 26757da91321b431d11f20fd631c8f3e635d8d73622a4fe26d0e6bf7dde1b575
+
+--- Doi chieu bang cong cu Windows ---
+> certutil -hashfile hopdong.txt SHA256
+SHA256 hash of hopdong.txt:
+b4ec0e76b621ad4ac438ead1a74b56a6e9031f11ba59e92eb972d8792e68f21e
+> certutil -dump lab5_certificate.crt (trich)
+    Algorithm ObjectId: 1.2.840.113549.1.1.11 sha256RSA
+ NotAfter: 12/14/2027 10:36 AM
+ NotBefore: 12/14/2026 10:35 AM
+Cert Hash(sha256): 26757da91321b431d11f20fd631c8f3e635d8d73622a4fe26d0e6bf7dde1b575
+Public Key Length: 2048 bits
+Serial Number: ed2893546f539c2a
+Version: 3
